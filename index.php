@@ -1,117 +1,76 @@
 <?php include 'header.php'; ?>
 
-<div class="pnl">
-  <div class="container">
-    <div class="col-sm-2 col-md-2 col-lg-2"><img class="pull-left" style="width: 150px" src="gambar/frontend/bidikmisi.png"></div>
-    <div class="col-sm-8 col-md-8 col-lg-8">
-      <center>
-        <h2>Sistem Informasi Manajemen Beasiswa Bidik Misi</h2>
-      </center>
+<div class="page-body-wrapper">
+    <section id="home" style="background: url('picture/bg kai.png') no-repeat center center fixed;">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-25">
+                    <div class="main-banner">
+                        <div class="left-column">
+                            <h1>WELCOME TO KAI e-Ticketing Sumatera Utara</h1>
+                            <h4>Nikmati kemudahan memesan tiket kereta api secara online khusus untuk wilayah Sumatera Utara. Dengan berbagai pilihan rute terbaik, proses pemesanan yang cepat, dan sistem pembayaran yang aman, perjalanan Anda menjadi lebih praktis dan menyenangkan. Rencanakan perjalanan Anda sekarang dan rasakan kenyamanan bepergian bersama KAI e-Ticketing Sumatera Utara!</h4>
+                        </div>
+                        <br><br>
+                        <form action="caritiket.php" method="GET">
+                        <div class="card" style="width: 72rem;">
+                        <div class="card-body">
+                            <h4 class="card-title" style="color: black;">Form Pemesanan Tiket</h4>
+                            <div class="form-group">
+                                <label for="stasiunasal" style="color: black;" >Stasiun Asal</label>
+                                <select class="form-control" id="stasiunasal" name="stasiunasal" required>
+                                <option value="" disabled selected>Pilih stasiun asal</option>
+                                <?php
+                                // Koneksi ke database
+                                $conn = new mysqli('localhost', 'root', '', 'kai');
+                                if ($conn->connect_error) {
+                                    die("Koneksi gagal: " . $conn->connect_error);
+                                }
+
+                                // Ambil stasiun dari database
+                                $sql = "SELECT DISTINCT stasiunasal FROM jadwalkai";
+                                $result = $conn->query($sql);
+                                while ($row = $result->fetch_assoc()) {
+                                    echo '<option value="' . htmlspecialchars($row['stasiunasal']) . '">' . htmlspecialchars($row['stasiunasal']) . '</option>';
+                                }
+                                $conn->close();
+                                ?>
+                                </select>
+                                <br>
+                                <label for="stasiuntujuan" style="color: black;" >Stasiun Tujuan</label>
+                                <select class="form-control" id="stasiuntujuan" name="stasiuntujuan" required>
+                                <option value="" disabled selected>Pilih stasiun tujuan</option>
+                                <?php
+                                // Koneksi ke database
+                                $conn = new mysqli('localhost', 'root', '', 'kai');
+                                if ($conn->connect_error) {
+                                    die("Koneksi gagal: " . $conn->connect_error);
+                                }
+
+                                // Ambil stasiun dari database
+                                $sql = "SELECT DISTINCT stasiuntujuan FROM jadwalkai";
+                                $result = $conn->query($sql);
+                                while ($row = $result->fetch_assoc()) {
+                                    echo '<option value="' . htmlspecialchars($row['stasiuntujuan']) . '">' . htmlspecialchars($row['stasiuntujuan']) . '</option>';
+                                }
+                                $conn->close();
+                                ?>
+                                </select>
+                                <br>
+                                <label for="date" style="color: black;">Tanggal Berangkat</label>
+                                <br>
+                                <input type="date" id="date" name="date" required>
+                                <br><br>
+                                <button type="submit" class="btn btn-secondary">Cari Tiket</button>
+                            </div>
+                            </div>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="col-sm-2 col-md-2 col-lg-2"><img class="pull-right" style="width: 65px" src="gambar/frontend/ristekdikti.png"></div>
-  </div>
 </div>
 
-<br/>
-<br/>
-
-<div class="row">
-  <div class="container">
-    <div class="page-header">
-      <h3>Informasi <small>Informasi seputar manajemen beasiswa bidik misi</small></h3>
-    </div>
-
-    <div class="row">
-      <?php 
-      $kategori = mysqli_query($koneksi,"SELECT * FROM kategori");
-      while($k = mysqli_fetch_array($kategori)){
-        ?>
-        <div class="col-md-3">
-          <ul class="list-group">
-            <li class="list-group-item"><b><?php echo $k['kategori_nama']; ?></b></li>
-            <?php 
-            $id_k = $k['kategori_id'];
-            $artikel = mysqli_query($koneksi,"SELECT * FROM artikel WHERE artikel_kategori='$id_k' ORDER BY artikel_id DESC LIMIT 5");
-            while($a=mysqli_fetch_array($artikel)){
-              ?>
-              <li class="list-group-item"><a class="text-black" href="single.php?id=<?php echo $a['artikel_id']; ?>"><?php echo $a['artikel_judul']; ?></a></li>
-              <?php 
-            }
-            ?>
-          </ul>
-        </div>
-        <?php 
-      }
-      ?>
-
-    </div>
-  </div>
-</div>
-
-<br/>
-<br/>
-<br/>
-
-
-<center>
-  <a target="_blank" href="https://bidikmisi.belmawa.ristekdikti.go.id/" class="btn btn-danger">MENDAFTAR BIDIKMISI DI RISTEK DIKTI</a>
-  <a href="daftar.php" class="btn btn-primary">MENDAFTAR DI SIMABID</a>
-</center>
-
-<br/>
-<br/>
-
-<div class="row">
-  <div class="container">
-    <div class="page-header">
-      <h3>Q & A <small>Tanya jawab seputar Bidik Misi</small></h3>
-    </div>
-
-    <?php 
-    $qa = mysqli_query($koneksi,"SELECT * FROM qa WHERE qa_status='publish'");
-    while($q = mysqli_fetch_array($qa)){
-      ?>
-      <div class="panel panel-success">
-        <div class="panel-heading text-bold">
-          <?php echo $q['qa_pertanyaan']; ?>
-        </div>
-        <div class="panel-body">
-          <?php echo $q['qa_jawaban']; ?>
-        </div>
-      </div>
-      <?php 
-    }
-    ?>
-
-    <br/>
-
-    <div class="page-header" id="pertanyaan">
-      <h4>Bertanya <small>Bertanya seputer Bidik Misi</small></h4>
-    </div>
-    
-    <div class="row">
-      <div class="col-lg-8 col-lg-offset-2">
-
-        <?php 
-        if(isset($_GET['alert'])){
-          if($_GET['alert'] == "pertanyaan"){
-            echo "<div class='alert alert-success text-center'>Pertanyaan anda telah tersimpan, silahkan menunggu jawaban dari admin dalam fitur Q & A ini.</div>";
-          }
-        }
-        ?>
-
-        <form action="pertanyaan_act.php" method="POST">
-          <div class="form-group">
-            <label>Pertanyaan</label>
-            <textarea class="form-control" name="pertanyaan" required="required"></textarea>
-          </div>
-          <input type="submit" class="btn btn-block btn-warning" value="Kirim Pertanyaan">
-        </form>
-      </div>
-    </div>
-
-
-  </div>
-</div>
-
+</section>
 <?php include 'footer.php'; ?>
